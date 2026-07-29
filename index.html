@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de contenido · Cielostellatobijoux</title>
+<link rel="icon" type="image/png" href="assets/logo/orso-logo-cuadrado.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#faf6ee; --sand:#f0e7d8; --beige:#e6d9c3; --ink:#2e2620;
+    --gold:#b8925a; --gold-deep:#96723f; --ok:#3f7d52; --err:#a4443a;
+    --radius:14px; --shadow:0 18px 40px -24px rgba(46,38,32,.45);
+    --font-display:'Fraunces',Georgia,serif; --font-body:'Instrument Sans',system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;overflow-x:hidden;max-width:100%}
+  body{background:var(--ivory);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+  h1,h2,h3,p{margin:0}
+  img{max-width:100%;display:block}
+
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8rem;
+    padding:.75rem clamp(1rem,4vw,2rem);background:rgba(250,246,238,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--beige)}
+  .topbar img{width:40px;height:40px;object-fit:contain;background:#f4ead6;border-radius:50%;padding:5px;
+    box-shadow:inset 0 0 0 1px rgba(184,146,90,.3)}
+  .topbar-title{font-family:var(--font-display);font-size:1.05rem;line-height:1.15}
+  .topbar-title small{display:block;font-family:var(--font-body);font-size:.72rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold-deep);font-weight:600}
+  .topbar-actions{margin-left:auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+
+  .wrap{max-width:60rem;margin-inline:auto;padding:clamp(1rem,4vw,2rem)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+    font:inherit;font-weight:600;font-size:.9rem;padding:.65em 1.2em;border-radius:999px;
+    border:1px solid var(--gold);background:transparent;color:var(--gold-deep);cursor:pointer;
+    transition:background .2s ease,color .2s ease,transform .2s ease}
+  .btn:hover{background:var(--sand)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+  .btn-primary:hover{background:#43382e}
+  .btn-sm{font-size:.8rem;padding:.5em .9em}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  .card{background:#fff;border:1px solid var(--beige);border-radius:var(--radius);
+    padding:clamp(1rem,3vw,1.5rem);box-shadow:var(--shadow);margin-bottom:1.1rem}
+  .card > h2{font-family:var(--font-display);font-size:1.3rem;margin-bottom:.2rem}
+  .card-note{font-size:.85rem;color:#6b5f52;margin-bottom:1rem}
+
+  label{display:block;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+    font-weight:600;color:var(--gold-deep);margin-bottom:.35rem}
+  input[type=text],input[type=email],input[type=password],textarea{
+    width:100%;font:inherit;font-size:1rem;padding:.7em .85em;border:1px solid var(--beige);
+    border-radius:10px;background:var(--ivory);color:var(--ink);min-height:44px}
+  textarea{min-height:110px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .field{margin-bottom:1rem}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+  .tab{font:inherit;font-weight:600;font-size:.88rem;padding:.55em 1em;border-radius:999px;
+    border:1px solid var(--beige);background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+  .tab.is-active{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem}
+  .slot{border:1px dashed var(--beige);border-radius:12px;background:var(--ivory);
+    padding:.6rem;display:flex;flex-direction:column;gap:.5rem}
+  .slot.has-photo{border-style:solid;background:#fff}
+  .slot-thumb{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--sand);
+    display:grid;place-items:center;text-align:center}
+  .slot-thumb img{width:100%;height:100%;object-fit:cover}
+  .slot-empty{font-size:.75rem;color:#8a7c6c;padding:.5rem}
+  .slot-num{position:absolute;top:6px;left:6px;background:rgba(46,38,32,.75);color:#fff;
+    font-size:.7rem;font-weight:600;padding:.15em .5em;border-radius:999px}
+  .slot input[type=text]{font-size:.85rem;padding:.5em .6em;min-height:38px}
+  .slot-actions{display:flex;gap:.4rem}
+  .slot-actions .btn{flex:1}
+  .slot input[type=file]{display:none}
+
+  .media-row{display:grid;grid-template-columns:96px 1fr;gap:.9rem;align-items:center;
+    padding:.8rem 0;border-top:1px solid var(--sand)}
+  .media-row:first-of-type{border-top:0}
+  .media-row .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--sand)}
+  .media-row .thumb img{width:100%;height:100%;object-fit:cover}
+
+  .status{position:fixed;left:50%;bottom:1.1rem;transform:translate(-50%,150%);
+    background:var(--ink);color:var(--ivory);padding:.7em 1.2em;border-radius:999px;
+    font-size:.9rem;font-weight:500;box-shadow:var(--shadow);z-index:50;
+    transition:transform .35s cubic-bezier(.2,.7,.2,1);max-width:92vw;text-align:center}
+  .status.show{transform:translate(-50%,0)}
+  .status.ok{background:var(--ok)} .status.err{background:var(--err)}
+
+  #login{min-height:100svh;display:grid;place-items:center;padding:1.2rem}
+  #login .card{max-width:24rem;width:100%;margin:0}
+  #login .logo{width:78px;height:78px;object-fit:contain;background:#f4ead6;border-radius:50%;
+    padding:12px;margin:0 auto .9rem;box-shadow:inset 0 0 0 1px rgba(184,146,90,.3)}
+  .hint{font-size:.8rem;color:#6b5f52;margin-top:.8rem;line-height:1.5}
+  [hidden]{display:none !important}
+  @media (max-width:560px){
+    .topbar-title small{display:none}
+    .media-row{grid-template-columns:72px 1fr}
+    .slots{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <form class="card" id="loginForm">
+    <img class="logo" src="assets/logo/orso-logo.png" alt="Cielostellatobijoux">
+    <h2 style="font-family:var(--font-display);text-align:center;font-size:1.35rem">Panel de contenido</h2>
+    <p class="card-note" style="text-align:center">Entra para editar textos y fotos de la web.</p>
+    <div class="field">
+      <label for="email">Correo</label>
+      <input type="email" id="email" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="pass">Contraseña</label>
+      <input type="password" id="pass" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary" type="submit" style="width:100%">Entrar</button>
+    <p class="hint" id="loginHint"></p>
+  </form>
+</div>
+
+<!-- ============ PANEL ============ -->
+<div id="panel" hidden>
+  <div class="topbar">
+    <img src="assets/logo/orso-logo.png" alt="">
+    <div class="topbar-title">Panel de contenido<small>Cielostellatobijoux</small></div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html" target="_blank" rel="noopener">Ver la web</a>
+      <button class="btn btn-sm" type="button" id="logout">Salir</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- FOTOS POR COLECCIÓN -->
+    <section class="card">
+      <h2>Fotos de las colecciones</h2>
+      <p class="card-note">Cada colección tiene 10 huecos. Toca “Subir foto” en cualquier hueco: la foto aparece en la web al instante. Los huecos vacíos no se muestran en la web; si una colección no tiene ninguna foto, la web enseña un aviso de que aún no hay fotografías.</p>
+      <div class="tabs" id="catTabs"></div>
+      <div class="slots" id="catSlots"></div>
+    </section>
+
+    <!-- FOTOS SUELTAS -->
+    <section class="card">
+      <h2>Fotos de las secciones</h2>
+      <p class="card-note">La foto grande de portada y las de cada apartado.</p>
+      <div id="mediaList"></div>
+    </section>
+
+    <!-- TEXTOS -->
+    <section class="card">
+      <h2>Textos de la web</h2>
+      <p class="card-note">Edita y pulsa “Guardar textos”. Deja un campo vacío para conservar el texto original.</p>
+      <div id="textFields"></div>
+      <button class="btn btn-primary" type="button" id="saveTexts">Guardar textos</button>
+    </section>
+  </div>
+</div>
+
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<script src="js/cms-schema.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc }
+  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject }
+  from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
+
+const app = initializeApp(window.CMS_FIREBASE);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+const CONTENT = doc(db, 'site', 'content');
+
+const statusEl = document.getElementById('status');
+let statusTimer;
+function say(msg, kind) {
+  statusEl.textContent = msg;
+  statusEl.className = 'status show' + (kind ? ' ' + kind : '');
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { statusEl.className = 'status'; }, 3200);
+}
+
+let data = { texts: {}, media: {}, photos: {} };
+
+/* ---------- LOGIN ---------- */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const hint = document.getElementById('loginHint');
+  hint.textContent = 'Entrando…';
+  try {
+    await signInWithEmailAndPassword(auth, email.value.trim(), pass.value);
+    hint.textContent = '';
+  } catch (err) {
+    hint.textContent = err.code === 'auth/invalid-credential'
+      ? 'Correo o contraseña incorrectos.'
+      : 'No se pudo entrar: ' + err.message;
+  }
+});
+document.getElementById('logout').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  document.getElementById('login').hidden = !!user;
+  document.getElementById('panel').hidden = !user;
+  if (user) await load();
+});
+
+async function load() {
+  try {
+    const snap = await getDoc(CONTENT);
+    data = Object.assign({ texts: {}, media: {}, photos: {} }, snap.exists() ? snap.data() : {});
+  } catch (err) { say('No se pudo leer el contenido: ' + err.message, 'err'); }
+  buildTexts(); buildMedia(); buildTabs(); renderSlots(activeCat);
+}
+
+async function save(patch, msg) {
+  try {
+    await setDoc(CONTENT, patch, { merge: true });
+    say(msg || 'Guardado', 'ok');
+  } catch (err) { say('No se pudo guardar: ' + err.message, 'err'); }
+}
+
+/* ---------- TEXTOS ---------- */
+function buildTexts() {
+  const box = document.getElementById('textFields');
+  box.innerHTML = '';
+  let currentGroup = '';
+  window.CMS_TEXTS.forEach((f) => {
+    if (f.group !== currentGroup) {
+      currentGroup = f.group;
+      const h = document.createElement('h3');
+      h.textContent = f.group;
+      h.style.cssText = 'font-family:var(--font-display);font-size:1.05rem;margin:1.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--sand)';
+      box.appendChild(h);
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const id = 'f_' + f.key.replace(/\W/g, '_');
+    wrap.innerHTML = '<label for="' + id + '">' + f.label + '</label>' +
+      (f.long ? '<textarea id="' + id + '"></textarea>' : '<input type="text" id="' + id + '">');
+    const input = wrap.querySelector('input,textarea');
+    input.value = data.texts?.[f.key] || '';
+    input.placeholder = 'Texto actual de la web';
+    input.dataset.key = f.key;
+    box.appendChild(wrap);
+  });
+}
+
+document.getElementById('saveTexts').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  const texts = {};
+  document.querySelectorAll('#textFields [data-key]').forEach((el) => {
+    const v = el.value.trim();
+    if (v) texts[el.dataset.key] = v;
+  });
+  data.texts = texts;
+  await save({ texts }, 'Textos guardados');
+  btn.disabled = false;
+});
+
+/* ---------- SUBIDA DE ARCHIVOS ---------- */
+function fileName(file) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  return Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+}
+async function upload(path, file) {
+  const r = ref(storage, path);
+  await uploadBytes(r, file, { contentType: file.type || 'image/jpeg' });
+  return getDownloadURL(r);
+}
+
+/* ---------- FOTOS DE SECCIONES ---------- */
+function buildMedia() {
+  const box = document.getElementById('mediaList');
+  box.innerHTML = '';
+  window.CMS_MEDIA.forEach((m) => {
+    const row = document.createElement('div');
+    row.className = 'media-row';
+    const url = data.media?.[m.key];
+    row.innerHTML =
+      '<div class="thumb">' + (url ? '<img src="' + url + '" alt="">' : '') + '</div>' +
+      '<div><label style="margin-bottom:.5rem">' + m.label + '</label>' +
+      '<div class="slot-actions" style="max-width:22rem">' +
+      '<button class="btn btn-sm" type="button" data-pick>Cambiar foto</button>' +
+      (url ? '<button class="btn btn-sm" type="button" data-clear>Quitar</button>' : '') +
+      '</div><input type="file" accept="image/*" hidden></div>';
+    const input = row.querySelector('input[type=file]');
+    row.querySelector('[data-pick]').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      say('Subiendo foto…');
+      try {
+        const newUrl = await upload('site/' + m.key + '/' + fileName(file), file);
+        data.media = Object.assign({}, data.media, { [m.key]: newUrl });
+        await save({ media: { [m.key]: newUrl } }, 'Foto actualizada');
+        buildMedia();
+      } catch (err) { say('Error al subir: ' + err.message, 'err'); }
+    });
+    const clear = row.querySelector('[data-clear]');
+    if (clear) clear.addEventListener('click', async () => {
+      data.media = Object.assign({}, data.media, { [m.key]: '' });
+      await save({ media: { [m.key]: '' } }, 'Foto quitada (vuelve la original)');
+      buildMedia();
+    });
+    box.appendChild(row);
+  });
+}
+
+/* ---------- GALERÍA: 10 HUECOS POR COLECCIÓN ---------- */
+let activeCat = window.CMS_CATEGORIES[0].key;
+
+function buildTabs() {
+  const box = document.getElementById('catTabs');
+  box.innerHTML = '';
+  window.CMS_CATEGORIES.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (c.key === activeCat ? ' is-active' : '');
+    const n = (data.photos?.[c.key] || []).filter(Boolean).length;
+    b.textContent = c.label + ' (' + n + ')';
+    b.addEventListener('click', () => { activeCat = c.key; buildTabs(); renderSlots(c.key); });
+    box.appendChild(b);
+  });
+}
+
+function renderSlots(catKey) {
+  const box = document.getElementById('catSlots');
+  box.innerHTML = '';
+  const list = (data.photos?.[catKey] || []).slice();
+  for (let i = 0; i < window.CMS_SLOTS; i++) {
+    const item = list[i] || null;
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (item && item.url ? ' has-photo' : '');
+    slot.innerHTML =
+      '<div class="slot-thumb"><span class="slot-num">' + (i + 1) + '</span>' +
+      (item && item.url ? '<img src="' + item.url + '" alt="">'
+                        : '<span class="slot-empty">Hueco libre</span>') + '</div>' +
+      '<input type="text" placeholder="Nombre de la pieza" value="' +
+        (item && item.title ? item.title.replace(/"/g, '&quot;') : '') + '">' +
+      '<div class="slot-actions">' +
+      '<button class="btn btn-sm" type="button" data-pick>' + (item && item.url ? 'Cambiar' : 'Subir foto') + '</button>' +
+      (item && item.url ? '<button class="btn btn-sm" type="button" data-del>Borrar</button>' : '') +
+      '</div><input type="file" accept="image/*">';
+
+    const [titleInput, fileInput] = [slot.querySelector('input[type=text]'), slot.querySelector('input[type=file]')];
+    slot.querySelector('[data-pick]').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      say('Subiendo foto…');
+      try {
+        const path = 'galeria/' + catKey + '/' + fileName(file);
+        const url = await upload(path, file);
+        const arr = (data.photos?.[catKey] || []).slice();
+        while (arr.length <= i) arr.push(null);
+        arr[i] = { url, path, title: titleInput.value.trim() || '' };
+        data.photos = Object.assign({}, data.photos, { [catKey]: arr });
+        await save({ photos: { [catKey]: arr } }, 'Foto añadida');
+        buildTabs(); renderSlots(catKey);
+      } catch (err) { say('Error al subir: ' + err.message, 'err'); }
+    });
+
+    titleInput.addEventListener('change', async () => {
+      const arr = (data.photos?.[catKey] || []).slice();
+      if (!arr[i]) return;
+      arr[i] = Object.assign({}, arr[i], { title: titleInput.value.trim() });
+      data.photos = Object.assign({}, data.photos, { [catKey]: arr });
+      await save({ photos: { [catKey]: arr } }, 'Nombre guardado');
+    });
+
+    const del = slot.querySelector('[data-del]');
+    if (del) del.addEventListener('click', async () => {
+      if (!confirm('¿Borrar esta foto de la web?')) return;
+      const arr = (data.photos?.[catKey] || []).slice();
+      const old = arr[i];
+      arr[i] = null;
+      data.photos = Object.assign({}, data.photos, { [catKey]: arr });
+      await save({ photos: { [catKey]: arr } }, 'Foto borrada');
+      if (old && old.path) { try { await deleteObject(ref(storage, old.path)); } catch (e) {} }
+      buildTabs(); renderSlots(catKey);
+    });
+
+    box.appendChild(slot);
+  }
+}
+</script>
+</body>
+</html>
